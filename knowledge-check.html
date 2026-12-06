@@ -88,6 +88,35 @@ header nav{flex-wrap:wrap}
 header nav a[aria-current="page"]{color:var(--mint);font-weight:850}
 @media(max-width:900px){header .nav{height:auto;min-height:76px;padding:12px 0;flex-wrap:wrap}header nav{order:3;width:100%;overflow-x:auto;gap:16px;padding:5px 0}header .navright{margin-left:auto}}
 
+
+/* ClearChain responsive navigation upgrade */
+@media (max-width: 1050px) {
+  header .nav { height:auto; min-height:76px; padding:12px 0; flex-wrap:wrap; }
+  header nav {
+    display:none; order:4; width:100%; flex-direction:column; gap:4px;
+    padding:10px 0 4px; overflow:visible; border-top:1px solid var(--line);
+  }
+  header nav.is-open { display:flex; }
+  header nav a { display:block; padding:10px 12px; border-radius:10px; }
+  header nav a:hover { background:#142238; }
+  header .navright { margin-left:auto; }
+  header .navright .pill:not(#languageSelect):not(.menu) { display:none; }
+  header .navright .menu { display:inline-flex; align-items:center; justify-content:center; }
+}
+@media (max-width: 520px) {
+  header .nav { gap:10px; }
+  header .brand { font-size:1.08rem; }
+  header .logo { width:34px; height:34px; }
+  header #languageSelect { max-width:145px !important; padding:8px 10px; }
+  .wrap { width:min(100% - 28px, 1160px); }
+  .hero { padding-top:42px; gap:26px; }
+  .hero-card { padding:18px; }
+  .grid { grid-template-columns:1fr; }
+  .split { grid-template-columns:1fr; }
+  .mini-stats { grid-template-columns:1fr; }
+  .actions .btn { width:100%; text-align:center; }
+}
+
 </style>
 </head>
 <body data-page="quiz">
@@ -95,7 +124,9 @@ header nav a[aria-current="page"]{color:var(--mint);font-weight:850}
   <a class="brand" href="index.html"><span class="logo">C</span><span>Clear<span>Chain</span></span></a>
   <nav><a href="learning-guides.html">Learn</a><a href="case-studies.html">Case studies</a><a href="wallet-safety.html">Wallet safety</a><a href="resources.html">Resources</a><a href="glossary.html">Glossary</a><a href="knowledge-check.html" aria-current="page">Knowledge check</a></nav>
   <div class="navright"><select id="languageSelect" class="pill" aria-label="Choose language" style="max-width:170px">
-<option value="en">🌐 English</option><option value="zh">🇨🇳 简体中文</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="es">🇪🇸 Español</option></select><button class="pill" onclick="location.href='learning-guides.html'">Explore guides</button><button class="pill primary" onclick="location.href='wallet-safety.html'">Start safely</button><button class="pill menu" onclick="location.href='learning-guides.html'">Menu</button></div>
+<option value="en">🌐 English</option><option value="zh">🇨🇳 简体中文</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="es">🇪🇸 Español</option>
+<optgroup label="More languages · automatic translation"><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ms">Bahasa Melayu</option><option value="my">မြန်မာ</option><option value="nl">Nederlands</option><option value="pt">Português</option><option value="ru">Русский</option><option value="sw">Kiswahili</option><option value="th">ไทย</option><option value="tl">Filipino</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="vi">Tiếng Việt</option></optgroup>
+</select><button class="pill" onclick="location.href='learning-guides.html'">Explore guides</button><button class="pill primary" onclick="location.href='wallet-safety.html'">Start safely</button><button class="pill menu" onclick="location.href='learning-guides.html'">Menu</button></div>
 </div></header>
 <main id="top">
 <div class="wrap">
@@ -831,6 +862,95 @@ document.getElementById('newsletterForm').addEventListener('submit',function(e){
  }
  document.getElementById('languageSelect')?.addEventListener('change',e=>applyExtraLanguage(e.target.value));
  window.addEventListener('DOMContentLoaded',()=>applyExtraLanguage(document.getElementById('languageSelect')?.value||'en'));
+})();
+</script>
+
+
+<script>
+(function () {
+  const nav = document.querySelector('header nav');
+  const menu = document.querySelector('header .menu');
+  const language = document.getElementById('languageSelect');
+  if (nav && menu) {
+    nav.id = nav.id || 'clearchain-primary-nav';
+    menu.type = 'button';
+    menu.setAttribute('aria-controls', nav.id);
+    menu.setAttribute('aria-expanded', 'false');
+    menu.textContent = '☰ Menu';
+    menu.onclick = function () {
+      const open = nav.classList.toggle('is-open');
+      menu.setAttribute('aria-expanded', String(open));
+      menu.textContent = open ? '✕ Close' : '☰ Menu';
+    };
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('is-open');
+        menu.setAttribute('aria-expanded', 'false');
+        menu.textContent = '☰ Menu';
+      });
+    });
+  }
+
+  // Keep the selected language when visitors move between pages.
+  if (language) {
+    language.addEventListener('change', () => {
+      try { localStorage.setItem('clearchain-language', language.value); } catch (e) {}
+    });
+    let saved = 'en';
+    try { saved = localStorage.getItem('clearchain-language') || 'en'; } catch (e) {}
+    if ([...language.options].some(option => option.value === saved)) {
+      language.value = saved;
+      if (saved !== 'en') {
+        language.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  }
+})();
+</script>
+
+
+<!-- Global language support: Google Website Translator for additional languages. -->
+<div id="google_translate_element" style="display:none!important" aria-hidden="true"></div>
+<style>
+.goog-te-banner-frame,.goog-te-gadget,.goog-tooltip,.goog-tooltip:hover,.goog-text-highlight{display:none!important}
+body{top:0!important}
+</style>
+<script>
+(function(){
+  const extraLanguages = new Set(['ar', 'bn', 'de', 'fr', 'hi', 'it', 'ja', 'ko', 'ms', 'my', 'nl', 'pt', 'ru', 'sw', 'th', 'tl', 'tr', 'ur', 'vi']);
+  const nativeLanguageSelect = document.getElementById('languageSelect');
+  let translateReady = false;
+  let pendingLanguage = null;
+  window.googleTranslateElementInit = function() {
+    new google.translate.TranslateElement({pageLanguage:'en', includedLanguages:'ar,bn,de,fr,hi,it,ja,ko,ms,my,nl,pt,ru,sw,th,tl,tr,ur,vi', autoDisplay:false}, 'google_translate_element');
+    translateReady = true;
+    if (pendingLanguage) applyGoogleLanguage(pendingLanguage);
+  };
+  function applyGoogleLanguage(code) {
+    const combo = document.querySelector('.goog-te-combo');
+    if (!combo) { pendingLanguage = code; return; }
+    combo.value = extraLanguages.has(code) ? code : 'en';
+    combo.dispatchEvent(new Event('change', {bubbles:true}));
+    pendingLanguage = null;
+  }
+  if (nativeLanguageSelect) {
+    nativeLanguageSelect.addEventListener('change', function(e) {
+      const code = e.target.value;
+      if (extraLanguages.has(code)) {
+        if (translateReady) applyGoogleLanguage(code); else pendingLanguage = code;
+      } else if (translateReady) {
+        // Return the page to its English source before the site's hand-written
+        // English/Chinese/Indonesian/Spanish translations are applied.
+        applyGoogleLanguage('en');
+      }
+    });
+    if (extraLanguages.has(nativeLanguageSelect.value)) pendingLanguage = nativeLanguageSelect.value;
+  }
+  const s = document.createElement('script');
+  s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  s.async = true;
+  s.onerror = function() { console.warn('Automatic translation is unavailable. The original English page remains accessible.'); };
+  document.head.appendChild(s);
 })();
 </script>
 
