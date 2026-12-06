@@ -917,19 +917,19 @@ body{top:0!important}
 </style>
 <script>
 (function(){
-  const extraLanguages = new Set(['ar', 'bn', 'de', 'fr', 'hi', 'it', 'ja', 'ko', 'ms', 'my', 'nl', 'pt', 'ru', 'sw', 'th', 'tl', 'tr', 'ur', 'vi']);
+  const extraLanguages = new Set(['zh', 'id', 'es', 'ar', 'bn', 'de', 'fr', 'hi', 'it', 'ja', 'ko', 'ms', 'my', 'nl', 'pt', 'ru', 'sw', 'th', 'tl', 'tr', 'ur', 'vi']);
   const nativeLanguageSelect = document.getElementById('languageSelect');
   let translateReady = false;
   let pendingLanguage = null;
   window.googleTranslateElementInit = function() {
-    new google.translate.TranslateElement({pageLanguage:'en', includedLanguages:'ar,bn,de,fr,hi,it,ja,ko,ms,my,nl,pt,ru,sw,th,tl,tr,ur,vi', autoDisplay:false}, 'google_translate_element');
+    new google.translate.TranslateElement({pageLanguage:'en', includedLanguages:'ar,bn,de,es,fr,hi,id,it,ja,ko,ms,my,nl,pt,ru,sw,th,tl,tr,ur,vi,zh-CN', autoDisplay:false}, 'google_translate_element');
     translateReady = true;
     if (pendingLanguage) applyGoogleLanguage(pendingLanguage);
   };
   function applyGoogleLanguage(code) {
     const combo = document.querySelector('.goog-te-combo');
     if (!combo) { pendingLanguage = code; return; }
-    combo.value = extraLanguages.has(code) ? code : 'en';
+    combo.value = code === 'zh' ? 'zh-CN' : (extraLanguages.has(code) ? code : 'en');
     combo.dispatchEvent(new Event('change', {bubbles:true}));
     pendingLanguage = null;
   }
